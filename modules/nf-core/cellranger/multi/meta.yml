@@ -94,6 +94,36 @@ input:
         pattern: "*.fastq.gz"
         ontologies:
           - edam: http://edamontology.org/format_3989
+  - - meta8:
+        type: map
+        description: |
+          Groovy Map containing sample information
+    - vdj_t_gd_fastqs:
+        type: file
+        description: FASTQ files
+        pattern: "*.fastq.gz"
+        ontologies:
+          - edam: http://edamontology.org/format_3989
+  - - meta9:
+        type: map
+        description: |
+          Groovy Map containing sample information
+    - vdj_t_fastqs:
+        type: file
+        description: FASTQ files
+        pattern: "*.fastq.gz"
+        ontologies:
+          - edam: http://edamontology.org/format_3989
+  - - meta10:
+        type: map
+        description: |
+          Groovy Map containing sample information
+    - vdj_b_fastqs:
+        type: file
+        description: FASTQ files
+        pattern: "*.fastq.gz"
+        ontologies:
+          - edam: http://edamontology.org/format_3989
   - gex_reference:
       type: directory
       description: Folder containing Cellranger gene expression reference. Can also

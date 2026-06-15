@@ -12,6 +12,9 @@ process CELLRANGER_MULTI {
     tuple val(meta5)           , path (beam_fastqs  , stageAs: "fastqs/beam/fastq_???/*")
     tuple val(meta6)           , path (cmo_fastqs   , stageAs: "fastqs/cmo/fastq_???/*")
     tuple val(meta7)           , path (crispr_fastqs, stageAs: "fastqs/crispr/fastq_???/*")
+    tuple val(meta8)           , path (vdj_t_gd_fastqs, stageAs: "fastqs/vdj_t_gd/fastq_???/*")
+    tuple val(meta9)           , path (vdj_t_fastqs, stageAs: "fastqs/vdj_t/fastq_???/*")
+    tuple val(meta10)          , path (vdj_b_fastqs, stageAs: "fastqs/vdj_b/fastq_???/*")
     path gex_reference         , stageAs: "references/gex/*"
     path gex_frna_probeset     , stageAs: "references/gex/probeset/*"
     path gex_targetpanel       , stageAs: "references/gex/targetpanel/*"
@@ -50,14 +53,17 @@ process CELLRANGER_MULTI {
     def prefix = task.ext.prefix ?: meta.id
 
     // Determine which library types are present based on FASTQs and references
-    def has_gex    = meta2 && gex_reference
-    def has_vdj    = meta3 && vdj_reference
-    def has_ab     = meta4 && fb_reference
-    def has_beam   = meta5 && beam_control_panel
-    def has_cmo    = meta6 && cmo_barcodes
-    def has_crispr = meta7 && fb_reference
-    def has_frna   = gex_frna_probeset && frna_sampleinfo
-    def has_ocm    = ocm_barcodes
+    def has_gex      = meta2 && gex_reference
+    def has_vdj      = meta3 && vdj_reference
+    def has_ab       = meta4 && fb_reference
+    def has_beam     = meta5 && beam_control_panel
+    def has_cmo      = meta6 && cmo_barcodes
+    def has_crispr   = meta7 && fb_reference
+    def has_vdj_t_gd = meta8 && vdj_reference
+    def has_vdj_t    = meta9 && vdj_reference
+    def has_vdj_b    = meta10 && vdj_reference
+    def has_frna     = gex_frna_probeset && frna_sampleinfo
+    def has_ocm      = ocm_barcodes
 
     // Build [gene-expression] section
     def gex_section = []
@@ -92,7 +98,7 @@ process CELLRANGER_MULTI {
 
     // Build [vdj] section
     def vdj_section = []
-    if (has_vdj) {
+    if (has_vdj || has_vdj_t_gd || has_vdj_t || has_vdj_b) {
         vdj_section << '[vdj]'
         vdj_section << "reference,\$PWD/${vdj_reference.name}"
         if (vdj_primer_index) {
@@ -108,6 +114,9 @@ process CELLRANGER_MULTI {
     if (has_beam) lib_section << "${meta5.id},\$PWD/fastq_all/beam,,Antigen Capture"
     if (has_crispr) lib_section << "${meta7.id},\$PWD/fastq_all/crispr,,CRISPR Guide Capture"
     if (has_cmo) lib_section << "${meta6.id},\$PWD/fastq_all/cmo,,Multiplexing Capture"
+    if (has_vdj_t_gd) lib_section << "${meta8.id},\$PWD/fastq_all/vdj_t_gd,,VDJ-T-GD"
+    if (has_vdj_t) lib_section << "${meta9.id},\$PWD/fastq_all/vdj_t,,VDJ-T"
+    if (has_vdj_b) lib_section << "${meta10.id},\$PWD/fastq_all/vdj_b,,VDJ-B"
 
     // Build config content by combining all sections
     def config_lines = []
